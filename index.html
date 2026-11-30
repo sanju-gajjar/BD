@@ -282,6 +282,118 @@
       animation: gentleFloat 5.5s ease-in-out infinite;
     }
 
+    .portrait-playground {
+      position: relative;
+      display: block;
+      padding: 6px;
+      border: 1px solid rgba(200, 157, 60, 0.62);
+      border-radius: 2rem;
+      background: linear-gradient(145deg, #FFFDF9 0%, #F5E6B8 48%, #F2A9BC 100%);
+      box-shadow: 0 18px 38px rgba(54, 31, 39, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .portrait-playground:focus-visible {
+      outline: 3px solid var(--champagne);
+      outline-offset: 5px;
+      border-radius: 2rem;
+    }
+
+    .portrait-playground canvas {
+      display: block;
+      border-radius: 1.55rem;
+      transform-origin: center;
+      transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 260ms ease;
+    }
+
+    .portrait-blush {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms ease;
+      background:
+        radial-gradient(ellipse 12% 7% at 33% 57%, rgba(255, 105, 145, 0.62), transparent 100%),
+        radial-gradient(ellipse 12% 7% at 67% 57%, rgba(255, 105, 145, 0.62), transparent 100%);
+    }
+
+    .portrait-wink,
+    .portrait-hearts {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .portrait-wink {
+      top: 9%;
+      right: 12%;
+      font-size: clamp(1.4rem, 5vw, 2.4rem);
+      filter: drop-shadow(0 3px 6px rgba(54, 31, 39, 0.2));
+    }
+
+    .portrait-hearts {
+      left: 50%;
+      top: 30%;
+      white-space: nowrap;
+      font-size: clamp(1rem, 4vw, 1.8rem);
+      transform: translateX(-50%);
+    }
+
+    .portrait-playground.is-winking canvas {
+      animation: portraitWink 720ms ease-in-out;
+    }
+
+    .portrait-playground.is-winking .portrait-wink {
+      animation: winkPop 720ms ease-out;
+    }
+
+    .portrait-playground.is-squishing canvas {
+      transform: scale(0.9, 1.05) rotate(-1.5deg);
+      filter: saturate(1.12);
+      transition-duration: 120ms;
+    }
+
+    .portrait-playground.is-squishing .portrait-blush {
+      opacity: 1;
+    }
+
+    .portrait-playground.is-squishing .portrait-hearts {
+      animation: heartsFloat 900ms ease-out forwards;
+    }
+
+    @keyframes portraitWink {
+      0%, 100% { transform: scale(1); }
+      36%, 58% { transform: scale(1.04, 0.88) rotate(-1deg); }
+    }
+
+    @keyframes winkPop {
+      0% { opacity: 0; transform: translate(8px, 8px) scale(0.45) rotate(15deg); }
+      35%, 75% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
+      100% { opacity: 0; transform: translate(4px, -10px) scale(0.8) rotate(-8deg); }
+    }
+
+    @keyframes heartsFloat {
+      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.7); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .portrait-playground canvas,
+      .portrait-blush {
+        transition: none;
+      }
+
+      .portrait-playground.is-winking canvas,
+      .portrait-playground.is-winking .portrait-wink,
+      .portrait-playground.is-squishing .portrait-hearts {
+        animation-duration: 1ms;
+      }
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
@@ -636,7 +748,7 @@
             Pages Dedicated to <span data-bind="her-name" class="italic">Tanu</span>
           </h3>
           <p class="text-xs sm:text-sm text-velvet/75 mt-1 max-w-2xl">
-            Every portrait dissolves softly into petals and golden light—never a harsh square cut.
+            Every portrait dissolves softly into petals and golden light. Tap a photo for a wink, or press and hold for a cheek squish ♡
           </p>
         </div>
 
@@ -654,8 +766,13 @@
         <div class="gsap-reveal pearl-glass rounded-[2.5rem] p-7 sm:p-12 md:p-14">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-5 flex flex-col items-center">
-              <div class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center animate-float">
-                <canvas id="emotional-portrait-canvas" width="480" height="480" class="w-full h-full object-contain"></canvas>
+              <div class="relative w-64 h-80 sm:w-80 sm:h-[400px] flex items-center justify-center animate-float">
+                <button type="button" class="portrait-playground w-full h-full" aria-label="Tanu's portrait. Tap for a wink, press and hold for a cheek squish.">
+                  <canvas id="emotional-portrait-canvas" width="480" height="600" class="w-full h-full object-cover" aria-hidden="true"></canvas>
+                  <span class="portrait-blush" aria-hidden="true"></span>
+                  <span class="portrait-wink" aria-hidden="true">😉</span>
+                  <span class="portrait-hearts" aria-hidden="true">💕 💖 💕</span>
+                </button>
               </div>
               <span class="font-script text-xl text-velvet/75 mt-2">
                 A portrait of grace &amp; quiet magic ♡
@@ -696,8 +813,13 @@
               Edition Privée // December 1
             </span>
 
-            <div class="relative w-64 h-64 sm:w-80 sm:h-80 my-6 flex items-center justify-center">
-              <canvas id="finale-portrait-canvas" width="520" height="520" class="w-full h-full object-contain"></canvas>
+            <div class="relative w-64 h-80 sm:w-80 sm:h-[400px] my-6 flex items-center justify-center">
+              <button type="button" class="portrait-playground w-full h-full" aria-label="Tanu's birthday portrait. Tap for a wink, press and hold for a cheek squish.">
+                <canvas id="finale-portrait-canvas" width="520" height="650" class="w-full h-full object-cover" aria-hidden="true"></canvas>
+                <span class="portrait-blush" aria-hidden="true"></span>
+                <span class="portrait-wink" aria-hidden="true">😉</span>
+                <span class="portrait-hearts" aria-hidden="true">💕 💖 💕</span>
+              </button>
             </div>
 
             <h2 class="font-display font-semibold text-4xl sm:text-6xl md:text-7xl text-velvet tracking-tight leading-tight">
@@ -1311,49 +1433,53 @@ while (universe.isAlive()) {
           octx.restore();
         }
 
-        octx.globalCompositeOperation = 'screen';
-        const intensity = state.featherIntensity;
-        for (let i = 0; i < 16; i++) {
-          const angle = (Math.PI * 2 * i) / 16 + variantSeed;
-          const dist = maxR * (0.25 + ((i * 37) % 52) / 100);
-          const px = cx + Math.cos(angle) * dist;
-          const py = cy + Math.sin(angle) * dist;
+        if (!isFullBg) {
+          octx.globalCompositeOperation = 'screen';
+          const intensity = state.featherIntensity;
+          for (let i = 0; i < 16; i++) {
+            const angle = (Math.PI * 2 * i) / 16 + variantSeed;
+            const dist = maxR * (0.25 + ((i * 37) % 52) / 100);
+            const px = cx + Math.cos(angle) * dist;
+            const py = cy + Math.sin(angle) * dist;
 
-          octx.save();
-          octx.translate(px, py);
-          octx.rotate(angle + 0.6);
-          octx.beginPath();
-          octx.ellipse(0, 0, maxR * 0.17, maxR * 0.075, 0, 0, Math.PI * 2);
-          octx.fillStyle = i % 2 === 0
-            ? `rgba(255, 253, 249, ${0.4 * intensity + 0.14})`
-            : `rgba(245, 230, 184, ${0.44 * intensity + 0.16})`;
-          octx.fill();
-          octx.restore();
+            octx.save();
+            octx.translate(px, py);
+            octx.rotate(angle + 0.6);
+            octx.beginPath();
+            octx.ellipse(0, 0, maxR * 0.17, maxR * 0.075, 0, 0, Math.PI * 2);
+            octx.fillStyle = i % 2 === 0
+              ? `rgba(255, 253, 249, ${0.4 * intensity + 0.14})`
+              : `rgba(245, 230, 184, ${0.44 * intensity + 0.16})`;
+            octx.fill();
+            octx.restore();
+          }
         }
 
-        octx.globalCompositeOperation = 'destination-in';
-        const maskGrad = octx.createRadialGradient(cx, cy, maxR * 0.34, cx, cy, maxR * 0.98);
-        maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
-        maskGrad.addColorStop(0.55, 'rgba(0,0,0,0.85)');
-        maskGrad.addColorStop(0.82, 'rgba(0,0,0,0.28)');
-        maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        octx.fillStyle = maskGrad;
-        octx.fillRect(0, 0, w, h);
+        if (!isFullBg) {
+          octx.globalCompositeOperation = 'destination-in';
+          const maskGrad = octx.createRadialGradient(cx, cy, maxR * 0.34, cx, cy, maxR * 0.98);
+          maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
+          maskGrad.addColorStop(0.55, 'rgba(0,0,0,0.85)');
+          maskGrad.addColorStop(0.82, 'rgba(0,0,0,0.28)');
+          maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          octx.fillStyle = maskGrad;
+          octx.fillRect(0, 0, w, h);
 
-        octx.globalCompositeOperation = 'destination-out';
-        for (let k = 0; k < 24; k++) {
-          const a = (Math.PI * 2 * k) / 24 + variantSeed * 0.7;
-          const rDist = maxR * (0.85 + ((k * 19) % 18) / 100);
-          const bx = cx + Math.cos(a) * rDist;
-          const by = cy + Math.sin(a) * rDist;
-          const puffR = maxR * (0.14 + ((k * 13) % 12) / 100);
-          const puff = octx.createRadialGradient(bx, by, 1, bx, by, puffR);
-          puff.addColorStop(0, 'rgba(0,0,0,0.68)');
-          puff.addColorStop(1, 'rgba(0,0,0,0)');
-          octx.fillStyle = puff;
-          octx.beginPath();
-          octx.arc(bx, by, puffR, 0, Math.PI * 2);
-          octx.fill();
+          octx.globalCompositeOperation = 'destination-out';
+          for (let k = 0; k < 24; k++) {
+            const a = (Math.PI * 2 * k) / 24 + variantSeed * 0.7;
+            const rDist = maxR * (0.85 + ((k * 19) % 18) / 100);
+            const bx = cx + Math.cos(a) * rDist;
+            const by = cy + Math.sin(a) * rDist;
+            const puffR = maxR * (0.14 + ((k * 13) % 12) / 100);
+            const puff = octx.createRadialGradient(bx, by, 1, bx, by, puffR);
+            puff.addColorStop(0, 'rgba(0,0,0,0.68)');
+            puff.addColorStop(1, 'rgba(0,0,0,0)');
+            octx.fillStyle = puff;
+            octx.beginPath();
+            octx.arc(bx, by, puffR, 0, Math.PI * 2);
+            octx.fill();
+          }
         }
 
         ctx.drawImage(off, 0, 0);
@@ -1384,6 +1510,26 @@ while (universe.isAlive()) {
         }
       }
 
+      function renderClearPortrait(targetCanvas, imgOrNull, variantSeed = 0) {
+        if (!targetCanvas) return;
+        if (!imgOrNull) {
+          renderFeatheredDoubleExposure(targetCanvas, null, variantSeed);
+          return;
+        }
+
+        const ctx = targetCanvas.getContext('2d');
+        const width = targetCanvas.width;
+        const height = targetCanvas.height;
+        const imageWidth = imgOrNull.naturalWidth || imgOrNull.width;
+        const imageHeight = imgOrNull.naturalHeight || imgOrNull.height;
+        const scale = Math.max(width / imageWidth, height / imageHeight);
+        const drawWidth = imageWidth * scale;
+        const drawHeight = imageHeight * scale;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(imgOrNull, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+      }
+
       function refreshAllPortraitCanvases() {
         const photos = state.loadedImages;
         const getPhoto = (idx) => (photos.length ? photos[idx % photos.length] : null);
@@ -1397,26 +1543,26 @@ while (universe.isAlive()) {
           );
         });
 
-        renderFeatheredDoubleExposure(
+        renderClearPortrait(
           document.getElementById('scratch-under-portrait'),
           getPhoto(0),
           0.9
         );
 
-        renderFeatheredDoubleExposure(
+        renderClearPortrait(
           document.getElementById('emotional-portrait-canvas'),
           getPhoto(1),
           1.4
         );
 
-        renderFeatheredDoubleExposure(
+        renderClearPortrait(
           document.getElementById('finale-portrait-canvas'),
           getPhoto(2),
           2.6
         );
 
         document.querySelectorAll('.scrapbook-feathered-canvas').forEach((canvas, idx) => {
-          renderFeatheredDoubleExposure(canvas, getPhoto(idx), idx * 1.7 + 0.4);
+          renderClearPortrait(canvas, getPhoto(idx), idx * 1.7 + 0.4);
         });
       }
 
@@ -2152,6 +2298,54 @@ while (universe.isAlive()) {
       // -------------------------------------------------------------------
       // 11. ACT II.5 — INTERACTIVE EDITORIAL SCRAPBOOK
       // -------------------------------------------------------------------
+      function enablePortraitPlayground(button) {
+        let pressTimer;
+        let feedbackTimer;
+        let suppressClick = false;
+
+        const clearPressTimer = () => window.clearTimeout(pressTimer);
+
+        button.addEventListener('pointerdown', (event) => {
+          if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+          clearPressTimer();
+          pressTimer = window.setTimeout(() => {
+            suppressClick = true;
+            button.classList.remove('is-winking');
+            button.classList.add('is-squishing');
+            window.clearTimeout(feedbackTimer);
+            feedbackTimer = window.setTimeout(() => {
+              button.classList.remove('is-squishing');
+            }, 950);
+          }, 420);
+        });
+
+        button.addEventListener('pointerup', () => {
+          clearPressTimer();
+          window.setTimeout(() => {
+            suppressClick = false;
+          }, 0);
+        });
+        button.addEventListener('pointercancel', () => {
+          clearPressTimer();
+          suppressClick = false;
+        });
+
+        button.addEventListener('click', () => {
+          if (suppressClick) {
+            suppressClick = false;
+            return;
+          }
+
+          button.classList.remove('is-winking', 'is-squishing');
+          void button.offsetWidth;
+          button.classList.add('is-winking');
+          window.clearTimeout(feedbackTimer);
+          feedbackTimer = window.setTimeout(() => {
+            button.classList.remove('is-winking');
+          }, 760);
+        });
+      }
+
       function renderScrapbook() {
         const grid = document.getElementById('scrapbook-grid');
         grid.innerHTML = '';
@@ -2163,8 +2357,13 @@ while (universe.isAlive()) {
 
           item.innerHTML = `
             <div class="w-4 h-4 rounded-full bg-gradient-to-br from-white via-champagneSoft to-champagne shadow-sm border border-white mb-2"></div>
-            <div class="w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center">
-              <canvas width="420" height="420" class="scrapbook-feathered-canvas w-full h-full object-contain"></canvas>
+            <div class="w-48 h-60 sm:w-52 sm:h-[260px] flex items-center justify-center">
+              <button type="button" class="portrait-playground w-full h-full" aria-label="Tanu's scrapbook portrait. Tap for a wink, press and hold for a cheek squish.">
+                <canvas width="420" height="525" class="scrapbook-feathered-canvas w-full h-full object-cover" aria-hidden="true"></canvas>
+                <span class="portrait-blush" aria-hidden="true"></span>
+                <span class="portrait-wink" aria-hidden="true">😉</span>
+                <span class="portrait-hearts" aria-hidden="true">💕 💖 💕</span>
+              </button>
             </div>
             <p class="font-script text-xl sm:text-2xl text-velvet mt-2 leading-snug">
               “${note}”
@@ -2293,6 +2492,7 @@ while (universe.isAlive()) {
       }
 
       syncBindings();
+      document.querySelectorAll('.portrait-playground').forEach(enablePortraitPlayground);
       loadPhotos();
       refreshAllPortraitCanvases();
       updateScrollBackgroundMorph();
